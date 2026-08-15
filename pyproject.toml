@@ -1,0 +1,11 @@
+[project]
+name = "Death counter"
+version = "1.0"
+authors = [{ name = "youdietoo" }]
+description = """\
+Adds a death counter. It saves death count separately for every character.
+"""
+
+[tool.sdkmod]
+name = "Death counter"
+license = {name = "GPL3", url = "https://choosealicense.com/licenses/gpl-3.0/" }

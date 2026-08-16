@@ -14,7 +14,7 @@ death_counts: dict[str, int] = {}
 current_character_id: str | None = None
 death_count = 0
 
-menu_active = False
+hud_active = False
 
 death_counter_x = SliderOption(
     identifier="Counter text position X %",
@@ -179,6 +179,17 @@ def reset_deaths() -> None:
 def player_died(obj: UObject, args: WrappedStruct, _ret: Any, _func: BoundFunction) -> None:
     global death_count
 
+    pc = get_pc()
+
+    if not pc:
+        return
+
+    try:
+        if obj != pc.Pawn:
+            return
+    except Exception:
+        return
+
     # just to be safe...
     load_current_character()
 
@@ -194,7 +205,7 @@ def player_died(obj: UObject, args: WrappedStruct, _ret: Any, _func: BoundFuncti
 @hook("WillowGame.WillowGameViewportClient:PostRender")
 def post_render(_obj: UObject, args: WrappedStruct, _ret: Any, _func: BoundFunction):
     try:
-        if menu_active:
+        if not hud_active:
             return
 
         canvas = args.Canvas
@@ -238,21 +249,23 @@ def post_render(_obj: UObject, args: WrappedStruct, _ret: Any, _func: BoundFunct
     except Exception as e:
         print(f"[DeathCounter] PostRender error: {e}")
 
-@hook("WillowGame.FrontendGFxMovie:Start", Type.PRE)
-def status_menu_start(_obj: UObject, _args: WrappedStruct, _ret: Any, _func: BoundFunction) -> None:
-    global menu_active
-    menu_active = True
-
 @hook("WillowGame.WillowHUD:OpenHUDMovie", Type.POST)
-def open_hud_movie(_obj: UObject, _args: WrappedStruct, _ret: Any, _func: BoundFunction):
-    global menu_active
+def open_hud_movie(obj: UObject, _args: WrappedStruct, _ret, _func: BoundFunction):
+    global hud_active
+    
     load_current_character()
-    menu_active = False
+    hud_active = True
 
 @hook("WillowGame.WillowHUD:CloseHUDMovie", Type.POST)
 def close_hud_movie(_obj: UObject, _args: WrappedStruct, _ret: Any, _func: BoundFunction):
-    global menu_active
-    menu_active = True
+    global hud_active
+    hud_active = False
+
+# menu
+@hook("WillowGame.FrontendGFxMovie:Start", Type.PRE)
+def status_menu_start(_obj: UObject, _args: WrappedStruct, _ret: Any, _func: BoundFunction) -> None:
+    global hud_active
+    hud_active = False
 
 
 

@@ -1,6 +1,6 @@
 [project]
 name = "Death counter"
-version = "1.0"
+version = "1.1"
 authors = [{ name = "youdietoo" }]
 description = """\
 Adds a death counter. It saves death count separately for every character.
